@@ -1,0 +1,253 @@
+@if (!isLoggedIn()) {
+<app-login (login)="handleLogin($event)" />
+} @else {
+<div class="min-h-screen bg-slate-50/50 pb-20">
+
+
+  <app-confirmation-dialog />
+  <app-notification-toast />
+
+  <!-- Navigation Bar -->
+  <nav class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between min-h-[4rem] py-2 md:py-0">
+
+        <!-- Top Row: Logo & User (Mobile) -->
+        <div class="flex items-center justify-between w-full md:w-auto">
+          <div class="flex items-center gap-3 cursor-pointer" (click)="goBackToDashboard()">
+            <div
+              class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-200 text-sm md:text-base">
+              MT
+            </div>
+            <span
+              class="text-lg md:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-800 to-slate-600">
+              MyThesis
+            </span>
+          </div>
+
+          <!-- Mobile User Profile & Logout (Visible on small screens) -->
+          <div class="flex items-center gap-3 md:hidden">
+            <img [src]="currentUser().avatar" alt="Avatar"
+              class="w-8 h-8 rounded-full bg-slate-200 border border-slate-100">
+            <button (click)="handleLogout()" class="text-slate-400 hover:text-red-500 transition-colors p-1">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col md:flex-row items-stretch md:items-center gap-4 mt-2 md:mt-0">
+          <!-- Role Switcher (Responsive) -->
+          <div
+            class="flex items-center justify-between md:justify-start gap-1 bg-slate-100 p-1 rounded-lg overflow-x-auto">
+            <button (click)="switchRole('COORDINATOR')"
+              class="flex-1 md:flex-none px-3 py-1.5 rounded-md text-xs md:text-sm font-medium transition-all whitespace-nowrap"
+              [class.bg-white]="currentUser().role === 'COORDINATOR'"
+              [class.shadow-sm]="currentUser().role === 'COORDINATOR'"
+              [class.text-slate-600]="currentUser().role !== 'COORDINATOR'"
+              [class.text-indigo-600]="currentUser().role === 'COORDINATOR'">
+              Coordinator
+            </button>
+            <button (click)="switchRole('RESEARCHER')"
+              class="flex-1 md:flex-none px-3 py-1.5 rounded-md text-xs md:text-sm font-medium transition-all whitespace-nowrap"
+              [class.bg-white]="currentUser().role === 'RESEARCHER'"
+              [class.shadow-sm]="currentUser().role === 'RESEARCHER'"
+              [class.text-slate-600]="currentUser().role !== 'RESEARCHER'"
+              [class.text-indigo-600]="currentUser().role === 'RESEARCHER'">
+              Researcher
+            </button>
+            <button (click)="switchRole('STUDENT')"
+              class="flex-1 md:flex-none px-3 py-1.5 rounded-md text-xs md:text-sm font-medium transition-all whitespace-nowrap"
+              [class.bg-white]="currentUser().role === 'STUDENT'" [class.shadow-sm]="currentUser().role === 'STUDENT'"
+              [class.text-slate-600]="currentUser().role !== 'STUDENT'"
+              [class.text-indigo-600]="currentUser().role === 'STUDENT'">
+              Student
+            </button>
+          </div>
+
+          <!-- Desktop User Profile -->
+          <div class="hidden md:flex items-center gap-3 pl-4 border-l border-slate-200">
+            <div class="text-right">
+              <p class="text-sm font-medium text-slate-800">{{ currentUser().name }}</p>
+              <p class="text-xs text-slate-500 capitalize">{{ currentUser().role.toLowerCase() }}</p>
+            </div>
+            <img [src]="currentUser().avatar" alt="Avatar"
+              class="w-9 h-9 rounded-full bg-slate-200 border border-slate-100">
+
+            <button (click)="handleLogout()" class="ml-2 text-slate-400 hover:text-red-500 transition-colors"
+              title="Logout">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+
+    @if (activeView() === 'dashboard') {
+    <div [@fadeAnimation]>
+      <!-- Dashboard Header -->
+      <div class="mb-6 md:mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-fade-in-up">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold text-slate-800">
+            @if (currentUser().role === 'STUDENT') {
+            My Thesis Portal
+            } @else {
+            {{ currentUser().role === 'COORDINATOR' ? 'Coordinator' : 'Researcher' }} Dashboard
+            }
+          </h1>
+          <p class="text-sm md:text-base text-slate-500 mt-1">
+            @if (currentUser().role === 'STUDENT') {
+            Find a topic or manage your ongoing thesis work.
+            } @else {
+            Manage your thesis proposals and supervise incoming student applications.
+            }
+          </p>
+        </div>
+
+        <button (click)="openCreateModal()"
+          class="w-full md:w-auto inline-flex justify-center items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+          Propose Topic
+        </button>
+      </div>
+
+      <!-- Stats / Filters Row -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 animate-fade-in-up" style="animation-delay: 0.1s">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm text-slate-500">Active Topics</p>
+            <p class="text-xl font-bold text-slate-800">{{ activeCount() }}</p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm text-slate-500">Pending Review</p>
+            <p class="text-xl font-bold text-slate-800">{{ pendingCount() }}</p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm text-slate-500">
+              {{ currentUser().role === 'STUDENT' ? 'Assigned Topics' : 'Supervised Students' }}
+            </p>
+            <p class="text-xl font-bold text-slate-800">{{ assignedCount() }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="mb-6 flex flex-col md:flex-row gap-4 animate-fade-in-up" style="animation-delay: 0.15s">
+        <!-- Search Input -->
+        <div class="flex-1 relative">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input type="text" [(ngModel)]="searchQuery" placeholder="Search by title, description, or tags..."
+            class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none shadow-sm transition-all">
+        </div>
+
+        <!-- Status Filter -->
+        <div class="w-full md:w-48 relative">
+          <select [(ngModel)]="statusFilter"
+            class="w-full pl-3 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none shadow-sm appearance-none cursor-pointer transition-all text-sm font-medium text-slate-600">
+            <option value="ALL">All Statuses</option>
+            <option value="OPEN">Open</option>
+            <option value="PENDING">Pending</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="FINISHED">Finished</option>
+            <option value="PROPOSED">Student Proposals</option>
+          </select>
+          <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in-up"
+        style="animation-delay: 0.2s">
+        @if (isLoading()) {
+        @for (i of [1,2,3,4,5,6]; track i) {
+        <app-skeleton-card />
+        }
+        } @else {
+        @for (thesis of displayedTheses(); track thesis.id) {
+        <app-thesis-card [thesis]="thesis" [viewerRole]="currentUser().role" (select)="viewThesisDetail($event)"
+          (openApply)="handleOpenApply($event)" (accept)="handleProfessorAccept($event)"
+          (reject)="handleProfessorReject($event)" (acceptProposal)="handleAcceptProposal($event)" />
+        } @empty {
+        <div class="col-span-full">
+          <app-empty-state title="No thesis topics found"
+            message="Currently there are no topics matching your criteria. Why not create a new one?"
+            [actionLabel]="currentUser().role !== 'STUDENT' ? 'Propose New Topic' : undefined"
+            (action)="openCreateModal()" />
+        </div>
+        }
+        }
+      </div>
+    </div>
+    } @else {
+    <!-- Detail View -->
+    @if (selectedThesis(); as thesis) {
+    <div [@fadeAnimation]>
+      <app-thesis-detail [thesis]="thesis" (back)="goBackToDashboard()" />
+    </div>
+    }
+    }
+
+  </main>
+
+  <!-- Modals -->
+  @if (showCreateModal()) {
+  <app-create-thesis-modal (close)="showCreateModal.set(false)" (save)="handleCreateThesis($event)" />
+  }
+
+  @if (showApplyModal()) {
+  <app-apply-modal (close)="showApplyModal.set(false)" (apply)="handleStudentSubmitApplication($event)" />
+  }
+</div>
+}
